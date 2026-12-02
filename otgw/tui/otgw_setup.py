@@ -1,11 +1,11 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """
 OTGW Logger Setup TUI - Interactive configuration for the OTGW logging system.
 
 Features:
 - Configure WiFi credentials (for P1 dongle)
 - Program P1 dongle via USB serial
-- Verify all data sources (OTGW, DS18B20, P1)
+- Verify all data sources (DS18B20, P1)
 - Configure log synchronization to VPS
 - View live MQTT data
 
@@ -15,7 +15,7 @@ Usage:
 
 Requirements:
     - Python 3.7+
-    - paho-mqtt (for MQTT verification)
+    - paho-mqtt (in venv, for MQTT verification)
     - pyserial (for P1 dongle configuration)
 """
 __author__ = 'Nikolaas Oosterhof'
@@ -86,7 +86,7 @@ def _last_log_ts(image_id: str, source: str) -> float | None:
     """Return Unix timestamp of the most recent log line for source.
 
     Checks RAM disk first (latest data), then today's disk log, then
-    yesterday's.  source is one of 'otgw', 'gas', 'temperature'.
+    yesterday's.  source is one of 'gas', 'temperature'.
 
     For 'gas', uses a glob fallback to handle variant file naming when
     the P1 dongle publishes with a different Image ID in the topic.
@@ -420,7 +420,7 @@ class OTGWSetup:
     # Systemd services and timers managed by this app
     OTGW_SERVICES = [
         ('mosquitto',          'service'),
-        ('otgw-listener',      'service'),
+        # ('otgw-listener',      'service'),
         ('ds18b20-listener',   'service'),
         ('mqtt-logger',        'service'),
         ('log-sync',           'timer'),
@@ -431,7 +431,7 @@ class OTGWSetup:
     REQUIRED_PACKAGES = [
         'mosquitto',
         'mosquitto-clients',
-        'python3-paho-mqtt',
+        'python3-full',
         'python3-serial',
         'python3-lgpio',
         'rsync',
@@ -2330,7 +2330,7 @@ class OTGWSetup:
     # =========================================================================
 
     SIMULATOR_PAIRS = [
-        ('otgw-simulator',     'otgw-listener'),
+        # ('otgw-simulator',     'otgw-listener'),
         ('ds18b20-simulator',  'ds18b20-listener'),
         ('p1-simulator',       None),
     ]
@@ -2442,8 +2442,8 @@ class OTGWSetup:
             (t('check_wifi'),        self.check_wifi),
             (t('check_internet'),    self.check_internet),
             (t('check_mqtt'),        self.check_mqtt_broker),
-            (t('check_otgw'),        self.check_data_source,
-             'otgw-listener', 'otgw-simulator'),
+            #(t('check_otgw'),        self.check_data_source,
+            # 'otgw-listener', 'otgw-simulator'),
             (t('check_ds18b20'),     self.check_data_source,
              'ds18b20-listener', 'ds18b20-simulator'),
             (t('check_p1'),          self.check_data_source,
@@ -2625,8 +2625,8 @@ class OTGWSetup:
         _run('wifi',       self.check_wifi)
         _run('internet',   self.check_internet)
         _run('mqtt',       self.check_mqtt_broker)
-        _run('otgw',       self.check_data_source,
-             'otgw-listener', 'otgw-simulator')
+        #_run('otgw',       self.check_data_source,
+        #     'otgw-listener', 'otgw-simulator')
         _run('ds18b20',    self.check_data_source,
              'ds18b20-listener', 'ds18b20-simulator')
         _run('p1',         self.check_data_source, None, 'p1-simulator')
@@ -2804,7 +2804,7 @@ class OTGWSetup:
         image_id = get_image_id()
         sources: dict[str, dict] = {
             'gas':  {'label': t('data_flow_source_gas'),  'key': 'energy/gas',          'log': 'gas',         'seen': False},
-            'otgw': {'label': t('data_flow_source_otgw'), 'key': 'energy/otgw',         'log': 'otgw',        'seen': False},
+            #'otgw': {'label': t('data_flow_source_otgw'), 'key': 'energy/otgw',         'log': 'otgw',        'seen': False},
             'temp': {'label': t('data_flow_source_temp'), 'key': 'sensors/temperature', 'log': 'temperature', 'seen': False},
         }
 
@@ -3077,7 +3077,7 @@ class OTGWSetup:
 
     # Services stopped and disabled during a reset (mosquitto is left running)
     _RESET_SERVICES = [
-        'otgw-listener',
+        #'otgw-listener',
         'ds18b20-listener',
         'mqtt-logger',
         'log-sync.timer',
@@ -3085,7 +3085,7 @@ class OTGWSetup:
     ]
     # Simulator services — stopped only (they are masked, not enabled)
     _RESET_SIMULATORS = [
-        'otgw-simulator',
+        #'otgw-simulator',
         'ds18b20-simulator',
         'p1-simulator',
     ]

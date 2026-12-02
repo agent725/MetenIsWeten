@@ -30,6 +30,7 @@ def init() -> None:
     global _LANG
     try:
         lang = _LANG_FILE.read_text().strip().lower()
+        
         if lang in ('nl', 'en'):
             _LANG = lang
     except OSError:
