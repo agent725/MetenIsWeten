@@ -5,7 +5,7 @@ Wants=mosquitto.service otgw-device-setup.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 /opt/otgw/scripts/heartbeat.py
+ExecStart=/opt/otgw/scripts/heartbeat.py
 StandardOutput=journal
 StandardError=journal
 

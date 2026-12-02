@@ -18,7 +18,7 @@ ExecStartPre=/bin/bash -c 'TODAY=$(date +%%Y-%%m-%%d); IMAGE_ID=$(cat /etc/otgw/
 # /run/otgw is tmpfs — mqtt_logger detects this and writes each message
 # immediately (no buffering). --write-interval is kept as fallback only.
 # log-flush.timer rsyncs RAM disk to FAT32 every 5 min; ExecStopPost syncs on stop.
-ExecStart=/usr/bin/python3 /opt/otgw/scripts/mqtt_logger.py --output-dir /run/otgw --write-interval 60
+ExecStart=/opt/otgw/scripts/mqtt_logger.py --output-dir /run/otgw --write-interval 60
 ExecStopPost=/usr/bin/rsync --archive --no-owner --no-group --exclude=".fseventsd" --exclude=".Spotlight-V100" --exclude=".DS_Store" --exclude="._*" --exclude="Thumbs.db" --append-verify /run/otgw/ /var/log/otgw/
 Restart=always
 RestartSec=10

@@ -9,7 +9,7 @@ ConditionPathExists=/etc/otgw/pi-id
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 /opt/otgw/scripts/time_sync.py
+ExecStart=/opt/otgw/scripts/time_sync.py
 RemainAfterExit=no
 StandardOutput=journal
 StandardError=journal
