@@ -94,8 +94,8 @@ install_packages() {
 
         # Python and libraries
         python3
+        python3-full
         python3-pip
-        python3-paho-mqtt
         python3-serial
         python3-lgpio
 
@@ -285,7 +285,8 @@ copy_files() {
     # otgw_setup.py imports from the tui/ package inside /opt/otgw.
     cat > /usr/local/bin/otgw-setup << 'WRAPPER'
 #!/bin/bash
-PYTHONPATH=/opt/otgw exec /usr/bin/python3 /opt/otgw/tui/otgw_setup.py "$@"
+source /opt/otgw/venv/bin/activate
+PYTHONPATH=/opt/otgw exec /opt/otgw/venv/bin/python /opt/otgw/tui/otgw_setup.py "$@"
 WRAPPER
     chmod +x /usr/local/bin/otgw-setup
 
@@ -638,7 +639,7 @@ print_summary() {
     echo "Useful commands:"
     echo "  otgw-setup                    # Run setup TUI"
     echo "  systemctl status mosquitto    # Check MQTT broker"
-    echo "  journalctl -u otgw-listener   # View OTGW logs"
+#    echo "  journalctl -u otgw-listener   # View OTGW logs"
     echo "  mosquitto_sub -t 'otgw/#' -v  # View MQTT messages"
     echo ""
 }

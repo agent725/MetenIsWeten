@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 
 """
 Single-Session ESP32-S3 Flash Script

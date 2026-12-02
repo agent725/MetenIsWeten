@@ -34,7 +34,7 @@ $SSH "echo '    OK: connected as $(id -un) on $(hostname)'"
 
 # 2. Copy scripts
 echo "[2/3] Copying scripts..."
-$SCP "$SRC/otgw_listener.py"    "$PIUSER@$HOST:$REMOTE/otgw_listener.py"
+#$SCP "$SRC/otgw_listener.py"    "$PIUSER@$HOST:$REMOTE/otgw_listener.py"
 $SCP "$SRC/config_portal.py"    "$PIUSER@$HOST:$REMOTE/config_portal.py"
 $SCP "$SRC/mqtt_logger.py"      "$PIUSER@$HOST:$REMOTE/mqtt_logger.py"
 $SCP "$SRC/ds18b20_listener.py" "$PIUSER@$HOST:$REMOTE/ds18b20_listener.py"
@@ -44,11 +44,11 @@ echo "    Done"
 
 # 3. Restart services
 echo "[3/3] Restarting services..."
-$SSH "sudo systemctl restart otgw-listener mqtt-logger ds18b20-listener"
+$SSH "sudo systemctl restart mqtt-logger ds18b20-listener"
 sleep 2
-$SSH "systemctl is-active otgw-listener mqtt-logger ds18b20-listener" | \
+$SSH "systemctl is-active mqtt-logger ds18b20-listener" | \
     paste - - - | \
-    awk '{printf "    otgw-listener: %s  mqtt-logger: %s  ds18b20-listener: %s\n", $1, $2, $3}'
+    awk '{printf "    mqtt-logger: %s  ds18b20-listener: %s\n", $1, $2, $3}'
 
 echo ""
 echo "=== Deploy complete ==="

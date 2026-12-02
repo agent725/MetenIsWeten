@@ -106,7 +106,7 @@ echo "boot_size_mb=$boot_size_mb"
 # ── Services ──────────────────────────────────────────────────────────────
 failed=$(systemctl --failed --no-legend 2>/dev/null | wc -l | tr -d ' ')
 echo "failed=$failed"
-for svc in mosquitto otgw-listener ds18b20-listener mqtt-logger heartbeat.timer log-sync.timer; do
+for svc in mosquitto ds18b20-listener mqtt-logger heartbeat.timer log-sync.timer; do
     key="svc_$(echo "$svc" | tr '.-' '__')"
     echo "$key=$(systemctl is-active "$svc" 2>/dev/null || echo unknown)"
 done
@@ -195,14 +195,14 @@ echo "sync_count=$sync_count"
 
 # ── OTGW hardware check ────────────────────────────────────────────────────
 # Check journal to distinguish "active with device" from "active but retrying"
-if journalctl -u otgw-listener -n 50 --no-pager 2>/dev/null \
-        | grep -q "No serial device found"; then
-    echo "otgw_hw=retrying"
-elif systemctl is-active otgw-listener >/dev/null 2>&1; then
-    echo "otgw_hw=connected"
-else
-    echo "otgw_hw=inactive"
-fi
+#if journalctl -u otgw-listener -n 50 --no-pager 2>/dev/null \
+#        | grep -q "No serial device found"; then
+#    echo "otgw_hw=retrying"
+#elif systemctl is-active otgw-listener >/dev/null 2>&1; then
+#    echo "otgw_hw=connected"
+#else
+#    echo "otgw_hw=inactive"
+#fi
 
 # ── P1 MQTT data check ────────────────────────────────────────────────────
 # Listen briefly for a P1/gas message on MQTT (timeout 3s)
@@ -298,7 +298,7 @@ chk_svc() {
 }
 
 chk_svc mosquitto           "mosquitto (MQTT broker)"         yes
-chk_svc otgw-listener       "otgw-listener"                   no
+#chk_svc otgw-listener       "otgw-listener"                   no
 chk_svc ds18b20-listener    "ds18b20-listener (temperature)"  yes
 chk_svc mqtt-logger         "mqtt-logger"                     yes
 chk_svc heartbeat.timer     "heartbeat.timer"                 yes
@@ -360,17 +360,17 @@ chk_log() {
 }
 
 chk_log "hb_log_h"    "Heartbeat log"             yes
-chk_log "otgw_log_h"  "OTGW data log"             no
+#chk_log "otgw_log_h"  "OTGW data log"             no
 chk_log "temp_log_h"  "Temperature log (DS18B20)" no
 chk_log "gas_log_h"   "Gas/P1 log"                no
 
-OTGW_HW=$(get otgw_hw)
-case "$OTGW_HW" in
-    connected) _pass "OTGW hardware: device connected" ;;
-    retrying)  _warn "OTGW hardware: no device found (listener is retrying — connect OTGW USB)" ;;
-    inactive)  _warn "OTGW hardware: otgw-listener not running" ;;
-    *)         _warn "OTGW hardware: unknown state" ;;
-esac
+#OTGW_HW=$(get otgw_hw)
+#case "$OTGW_HW" in
+#    connected) _pass "OTGW hardware: device connected" ;;
+#    retrying)  _warn "OTGW hardware: no device found (listener is retrying — connect OTGW USB)" ;;
+#    inactive)  _warn "OTGW hardware: otgw-listener not running" ;;
+#    *)         _warn "OTGW hardware: unknown state" ;;
+#esac
 
 P1_MQTT=$(get p1_mqtt)
 case "$P1_MQTT" in

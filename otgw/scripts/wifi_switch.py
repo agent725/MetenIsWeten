@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """WiFi AP switching service.
 
 Case B (home WiFi exists but may drop):

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """time_sync.py — set system clock from P1 smart meter if NTP is unavailable.
 
 Run as a one-shot service at boot (after mosquitto, before heartbeat).

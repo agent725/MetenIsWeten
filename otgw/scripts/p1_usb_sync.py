@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """
 P1 USB buffer sync — retrieve buffered gas readings from the P1 dongle.
 

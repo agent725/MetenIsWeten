@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """LED status service — drives the Pi PWR (red) LED to show system health.
 
 The two onboard Pi 4 LEDs each serve a distinct role:

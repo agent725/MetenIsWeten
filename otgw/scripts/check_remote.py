@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """Remote Pi status check — run from any Mac/Linux/Windows machine.
 
 Connects to a Pi over SSH (or optionally via the portal HTTP API) and

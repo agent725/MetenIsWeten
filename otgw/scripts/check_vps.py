@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """Fleet health check — reads heartbeat.json files from the VPS.
 
 Usage:

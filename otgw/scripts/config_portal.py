@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """Config portal — installer HTTP server on port 8080.
 
 Started on demand (hall sensor or SSH); the always-on resident dashboard
@@ -129,7 +129,6 @@ MAX_POST_BODY  = 65536   # 64 KB — reject larger POST bodies
 
 SERVICES = [
     'mosquitto',
-    'otgw-listener',
     'ds18b20-listener',
     'mqtt-logger',
     'log-flush.timer',
@@ -1515,7 +1514,7 @@ def run_checks() -> list[dict]:
         })
 
     # Core services
-    for svc in ['mosquitto', 'mqtt-logger', 'otgw-listener', 'ds18b20-listener']:
+    for svc in ['mosquitto', 'mqtt-logger', 'ds18b20-listener']:
         chk(f'Service: {svc}', get_service_status(svc) == 'active')
 
     # Support services
@@ -2669,7 +2668,7 @@ _WIZARD_STEPS: list[dict] = [
         'title_key': 'wizard_step_services',
         'checks': [
             'Service: mosquitto', 'Service: mqtt-logger',
-            'Service: otgw-listener', 'Service: ds18b20-listener',
+            'Service: ds18b20-listener',
         ],
         'action': '/checks',
         'required': True,
@@ -4263,7 +4262,7 @@ class PortalHandler(BaseHTTPRequestHandler):
 
             # Stop services (except mosquitto/SSH)
             reset_services = [
-                'otgw-listener', 'ds18b20-listener', 'mqtt-logger',
+                'ds18b20-listener', 'mqtt-logger',
                 'log-sync.timer', 'heartbeat.timer',
             ]
             subprocess.run(

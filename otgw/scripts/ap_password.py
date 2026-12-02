@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """Deterministic AP password derivation for Case A (no home WiFi).
 
 Algorithm (NFR-4.45):

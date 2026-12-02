@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """Resident dashboard — always-on read-only display on port 80 (HTTP) and
 port 443 (HTTPS, when a TLS certificate is present).
 

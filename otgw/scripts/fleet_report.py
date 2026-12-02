@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """Fleet data quality report — per-Pi completeness, temperature ranges, gas consumption.
 
 Usage:

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """Config sensor service — hall effect sensor on GPIO 4.
 
 Hardware:

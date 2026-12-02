@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """Auto-configure P1 dongle after WiFi credentials are saved.
 
 Scans USB serial ports for a P1 dongle, reads credentials from wifi.conf

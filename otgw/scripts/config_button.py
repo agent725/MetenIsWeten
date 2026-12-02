@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """Config button service — GPIO 14 monitor.
 
 Press durations:

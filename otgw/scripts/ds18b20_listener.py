@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """
 UART Temperature Sensor Listener
 
@@ -10,7 +10,7 @@ The source sends a repeating, pipe-delimited frame every second:
     T0:20|T1:19|T0:20.1|T1:19.1|
 
 Each 'T<n>:<value>' token is one channel's temperature in Celsius; a frame may
-contain several readings per channel. Frames are newline-terminated.
+contain several readings per channel.
 
 Features:
 - No sensor discovery: channels come from the incoming frames
@@ -49,6 +49,7 @@ import os
 import re
 import signal
 import socket
+import subprocess
 import sys
 import time
 from typing import Optional
@@ -163,6 +164,7 @@ class UARTTemperatureListener:
         topic: str = 'home/sensors/temperature',
         interval: int = 60,
         verbose: bool = False,
+        baudrate: int = 9600,
     ):
         self.device = device
         self.host = host
@@ -170,6 +172,7 @@ class UARTTemperatureListener:
         self.topic = topic
         self.interval = interval
         self.verbose = verbose
+        self.baudrate = baudrate
 
         self.client: Optional[mqtt.Client] = None
         self.running = False
@@ -204,15 +207,39 @@ class UARTTemperatureListener:
                 delay = delays[min(attempt, len(delays) - 1)]
                 time.sleep(delay)
                 attempt += 1
+        # Set the line speed to match the microcontroller (9600 baud). pyserial
+        # is not installed, so configure the port via stty. Best-effort: a
+        # failure (e.g. stty unavailable or the port already configured) is
+        # logged but does not abort startup.
+        try:
+            subprocess.run(
+                ['stty', '-F', self.device, str(self.baudrate)],
+                check=True,
+                capture_output=True,
+            )
+        except (subprocess.CalledProcessError, FileNotFoundError) as e:
+            print(
+                f"Warning: could not set {self.device} to {self.baudrate} "
+                f"baud via stty ({e}); continuing",
+                file=sys.stderr,
+            )
+
         self.serial = open(self.device, 'r')
         print(f"Opened {self.device}")
 
     def read_frame(self) -> str:
-        """Read one frame (one newline-terminated line) from the UART device."""
-        line = self.serial.readline()
-        if not line:
-            raise IOError(f"{self.device} reached end of input (device disconnected?)")
-        return line
+        """Read one frame (terminated by a pipe symbol '|') from the UART device."""
+        frame = []
+        while True:
+            char = self.serial.read(1)
+            if not char:
+                raise IOError(
+                    f"{self.device} reached end of input (device disconnected?)"
+                )
+            if char == '|':
+                break
+            frame.append(char)
+        return ''.join(frame)
 
     def on_connect(self, client: mqtt.Client, userdata, connect_flags,
                    reason_code, properties) -> None:
@@ -387,11 +414,22 @@ class UARTTemperatureListener:
                     _sd_notify('WATCHDOG=1')
                     _last_watchdog_ping = _now
 
-                for channel_id, average in self.collect_averages().items():
-                    self.publish_temperature(channel_id, average)
+                try:
+                    for channel_id, average in self.collect_averages().items():
+                        self.publish_temperature(channel_id, average)
+                except Exception as e:
+                    # A read error (e.g. the UART device being disconnected)
+                    # must not kill the process. Log it, drop and reopen the
+                    # serial connection, then resume reading on the next cycle.
+                    print(
+                        f"Read error ({e}); closing and reopening "
+                        f"{self.device} to resume",
+                        file=sys.stderr,
+                    )
+                    if self.serial:
+                        self.serial.close()
+                    self.open_device()
 
-        except Exception as e:
-            print(f"Error in main loop: {e}", file=sys.stderr)
         finally:
             self.stop()
 
@@ -426,7 +464,7 @@ Examples:
   %(prog)s --device /dev/ttyUSB0              # Custom UART device
   %(prog)s -v                                 # Verbose output
 
-Input format (one frame per second, newline-terminated):
+Input format (one frame per second, pipe-terminated):
   T0:20|T1:19|T0:20.1|T1:19.1|
         """,
     )
@@ -435,6 +473,12 @@ Input format (one frame per second, newline-terminated):
         '--device',
         default=DEFAULT_DEVICE,
         help=f'UART device to read from (default: {DEFAULT_DEVICE})',
+    )
+    parser.add_argument(
+        '--baudrate',
+        type=int,
+        default=9600,
+        help='Serial baud rate (default: 9600)',
     )
     parser.add_argument(
         '--host',
@@ -490,6 +534,7 @@ def main() -> None:
         topic=topic,
         interval=args.interval,
         verbose=args.verbose,
+        baudrate=args.baudrate,
     )
 
     listener.start()

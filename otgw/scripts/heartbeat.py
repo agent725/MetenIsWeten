@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """
 System Heartbeat Publisher
 
@@ -276,7 +276,7 @@ def get_services_status() -> dict:
     """Get status of all OTGW services (real + simulator)."""
     services = {
         'mosquitto': 'mosquitto',
-        'otgw_listener': 'otgw-listener',
+        # 'otgw_listener': 'otgw-listener',
         'ds18b20_listener': 'ds18b20-listener',
         'mqtt_logger': 'mqtt-logger',
         'p1_listener': 'p1-listener',
@@ -444,37 +444,6 @@ def get_otgw_device() -> Optional[str]:
 
 _HEALTH_WRITE_INTERVAL = 60   # must match HEALTH_WRITE_INTERVAL in otgw_listener.py
 _HEALTH_STALE_AFTER    = 2 * _HEALTH_WRITE_INTERVAL   # 120 s
-
-
-def get_otgw_listener_health() -> Optional[dict]:
-    """Read listener health metrics from /run/otgw/otgw-listener-health.json. (NFR-4.65/4.68/4.82)
-
-    Returns the parsed dict, or None if the file does not exist.
-    Adds 'otgw_stale' key (True if last_publish_s_ago > 600).
-
-    If the file exists but its mtime is older than _HEALTH_STALE_AFTER seconds,
-    the listener has wedged without exiting — return a sentinel dict with
-    health_file_stale=True instead of reporting outdated values as current.
-    (NFR-4.82)
-
-    Path is /run/otgw/ (shared tmpfs). Both otgw-listener and heartbeat have
-    PrivateTmp=true, which creates isolated per-service private /tmp namespaces
-    — files written to the private /tmp by one service are invisible to the
-    other. (NFR-4.68)
-    """
-    health_file = Path('/run/otgw/otgw-listener-health.json')
-    try:
-        mtime = health_file.stat().st_mtime
-        data = json.loads(health_file.read_text())
-    except (OSError, json.JSONDecodeError):
-        return None
-    age = time.time() - mtime
-    if age > _HEALTH_STALE_AFTER:
-        return {'health_file_stale': True, 'health_file_age_s': int(age)}
-    # Mark stale if no message published in >10 min
-    last = data.get('last_publish_s_ago')
-    data['otgw_stale'] = last is None or last > 600
-    return data
 
 
 def get_time_info() -> dict:

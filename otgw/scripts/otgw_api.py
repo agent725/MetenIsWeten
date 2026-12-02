@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """Shared OTGW business-logic API.
 
 Pure functions — no UI, no HTTP.  Import from both the TUI and the web portal.

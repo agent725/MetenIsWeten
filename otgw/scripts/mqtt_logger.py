@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/otgw/venv/bin/python
 """
 MQTT Logger - Subscribes to MQTT topics and logs messages to files.
 

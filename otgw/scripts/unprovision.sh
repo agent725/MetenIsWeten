@@ -73,7 +73,6 @@ remove_services() {
     info "Stopping and disabling services..."
 
     local services=(
-        otgw-listener
         ds18b20-listener
         mqtt-logger
         resident-portal
@@ -99,7 +98,6 @@ remove_services() {
 
     # Remove unit files
     local unit_files=(
-        /etc/systemd/system/otgw-listener.service
         /etc/systemd/system/ds18b20-listener.service
         /etc/systemd/system/mqtt-logger.service
         /etc/systemd/system/resident-portal.service
